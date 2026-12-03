@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My OC Codes</title>
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#0f0c29">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="OC Codes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
     <style>
         :root {
             --bg-color: #0f0c29;
@@ -1050,9 +1059,12 @@
     <!-- Top Header & Standalone Guide Button Outside Sticky Card Controls -->
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
         <h1 style="margin: 0;">OC Codes</h1>
-        <button id="mainGuideBtn" class="btn-guide-outside" onclick="openGuideModal()">
-            📖 User Guide
-        </button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="installAppBtn" class="btn-secondary" onclick="installApp()" hidden>📲 Install App</button>
+            <button id="mainGuideBtn" class="btn-guide-outside" onclick="openGuideModal()">
+                📖 User Guide
+            </button>
+        </div>
     </div>
 
     <!-- Sticky Header Controls -->
@@ -1400,6 +1412,16 @@
 <div class="toast" id="toast">Code copied to clipboard!</div>
 
 <script>
+    function makePlaceholder(label, w, h, size) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#1e293b"/><text x="50%" y="50%" fill="#94a3b8" font-family="sans-serif" font-size="${size}" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`;
+        return "data:image/svg+xml," + encodeURIComponent(svg);
+    }
+    const PH_FULL_NONE = makePlaceholder("No Image", 400, 300, 24);
+    const PH_FULL_ERROR = makePlaceholder("Image Error", 400, 300, 24);
+    const PH_CARD_NONE = makePlaceholder("No Image", 300, 180, 18);
+    const PH_CARD_ERROR = makePlaceholder("Image Error", 300, 180, 18);
+    const PH_THUMB = makePlaceholder("OC", 40, 40, 16);
+
     const PRESET_THEMES = {
         default: { preset: "default", bgColor: "#0f0c29", bgGrad: "#24243e", cardBg: "#1e293b", textColor: "#ffffff", accentColor: "#ff758c", cardStyle: "glass", cardBgPic: "", wallpaperUrl: "", wallpaperBlur: 0, wallpaperOverlay: 30 },
         glass: { preset: "glass", bgColor: "#090d16", bgGrad: "#1e293b", cardBg: "#1e293b", textColor: "#ffffff", accentColor: "#38bdf8", cardStyle: "glass", cardBgPic: "", wallpaperUrl: "", wallpaperBlur: 0, wallpaperOverlay: 30 },
@@ -1707,7 +1729,7 @@
         const modal = document.getElementById("fullscreenModal");
         const container = document.getElementById("fullscreenModalContent");
 
-        const imgSrc = oc.image || 'https://via.placeholder.com/400x300/1e293b/94a3b8?text=No+Image';
+        const imgSrc = oc.image || PH_FULL_NONE;
         const imgFit = oc.imageFit || 'cover';
         const hasOffline = Boolean(oc.offlineCode && oc.offlineCode.trim());
 
@@ -1716,7 +1738,7 @@
             
             <div class="fullscreen-card-body">
                 <div>
-                    <img class="fullscreen-img" src="${imgSrc}" alt="${oc.name}" style="object-fit: ${imgFit};" onclick="toggleFullscreenImgFit(this)" title="Click image to toggle fit mode" onerror="this.onerror=null; this.src='https://via.placeholder.com/400x300/1e293b/94a3b8?text=Image+Error'">
+                    <img class="fullscreen-img" src="${imgSrc}" alt="${oc.name}" style="object-fit: ${imgFit};" onclick="toggleFullscreenImgFit(this)" title="Click image to toggle fit mode" onerror="this.onerror=null; this.src=PH_FULL_ERROR">
                     <small style="display: block; text-align: center; color: var(--text-sub); margin-top: 6px;">💡 Click image to toggle fit mode</small>
                 </div>
                 <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -1788,7 +1810,7 @@
     function buildCardHTML(oc, realIndex) {
         const isImgBottom = layoutSettings.cardImagePos === 'bottom';
         const isMenuBtn = layoutSettings.cardDensity === 'menu-button';
-        const imgSrc = oc.image || 'https://via.placeholder.com/300x180/1e293b/94a3b8?text=No+Image';
+        const imgSrc = oc.image || PH_CARD_NONE;
         const imgFitStyle = oc.imageFit || 'cover';
         const hasOffline = Boolean(oc.offlineCode && oc.offlineCode.trim());
         const isChecked = selectedIndices.has(realIndex) ? 'checked' : '';
@@ -1827,7 +1849,7 @@
         return `
             <div class="card ${isImgBottom ? 'img-bottom' : ''}">
                 <div>
-                    <img class="oc-image" src="${imgSrc}" alt="${oc.name}" style="object-fit: ${imgFitStyle};" onclick="openFullscreenOC(${realIndex})" title="Click to view full screen" onerror="this.onerror=null; this.src='https://via.placeholder.com/300x180/1e293b/94a3b8?text=Image+Error'">
+                    <img class="oc-image" src="${imgSrc}" alt="${oc.name}" style="object-fit: ${imgFitStyle};" onclick="openFullscreenOC(${realIndex})" title="Click to view full screen" onerror="this.onerror=null; this.src=PH_CARD_ERROR">
                     <div class="card-header">
                         <h3 class="oc-name">${oc.name}</h3>
                         <input type="checkbox" class="oc-select" value="${realIndex}" ${isChecked} onchange="toggleSelectOC(${realIndex}, this.checked)">
@@ -2067,11 +2089,11 @@
 
                         const ocPillsHTML = ocsList.map(oc => {
                             const realIdx = ocs.indexOf(oc);
-                            const imgSrc = oc.image || 'https://via.placeholder.com/40/1e293b/94a3b8?text=OC';
+                            const imgSrc = oc.image || PH_THUMB;
                             return `
                                 <div class="tree-child-node">
                                     <div class="tree-leaf-pill">
-                                        <img src="${imgSrc}" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 1px solid var(--accent);" onclick="openFullscreenOC(${realIdx})" title="Click to view full screen" onerror="this.onerror=null; this.src='https://via.placeholder.com/40/1e293b/94a3b8?text=OC'">
+                                        <img src="${imgSrc}" style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 1px solid var(--accent);" onclick="openFullscreenOC(${realIdx})" title="Click to view full screen" onerror="this.onerror=null; this.src=PH_THUMB">
                                         <strong style="cursor: pointer;" onclick="openFullscreenOC(${realIdx})" title="Click to view full screen">${oc.name}</strong> 
                                         <span style="font-family:monospace; color:#38bdf8; cursor:pointer;" onclick="copyCode('${oc.code}')" title="Copy online code">${oc.code}</span>
                                         ${oc.offlineCode ? `<button class="btn-secondary" style="padding: 2px 8px; font-size: 10px;" onclick="copyOfflineCode(${realIdx}, event)" title="Copy offline code">📋 Copy Offline</button>` : ''}
@@ -2647,6 +2669,7 @@
         const startColor = theme.bgColor || "#0f0c29";
         const endColor = theme.bgGrad || "#24243e";
 
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', startColor);
         root.style.setProperty('--bg-color', startColor);
         root.style.setProperty('--bg-grad', endColor);
         root.style.setProperty('--bg-gradient', `linear-gradient(135deg, ${startColor}, ${endColor})`);
@@ -2705,6 +2728,52 @@
             if (mainGuideBtn) mainGuideBtn.classList.add('guide-pulse-active');
         }
     };
+</script>
+
+<script>
+    // --- PWA: offline support and install button ---
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service worker failed:', err));
+        });
+    }
+
+    // Ask the browser not to clear saved OCs when device storage runs low
+    if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+    }
+
+    const installBtn = document.getElementById('installAppBtn');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let installPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event;
+        installBtn.hidden = false;
+    });
+
+    window.addEventListener('appinstalled', () => {
+        installPrompt = null;
+        installBtn.hidden = true;
+    });
+
+    if (isIOS && !isStandalone) installBtn.hidden = false;
+
+    async function installApp() {
+        if (installPrompt) {
+            installPrompt.prompt();
+            await installPrompt.userChoice;
+            installPrompt = null;
+            installBtn.hidden = true;
+        } else if (isIOS) {
+            alert('To install: tap the Share button, then "Add to Home Screen".');
+        }
+    }
+
+    window.addEventListener('offline', () => showToast("You're offline. Saved OCs still work; sync and uploads need internet."));
+    window.addEventListener('online', () => showToast("Back online!"));
 </script>
 </body>
 </html>
